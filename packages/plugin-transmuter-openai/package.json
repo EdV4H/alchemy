@@ -32,7 +32,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "sideEffects": false,
   "publishConfig": {
@@ -48,10 +48,10 @@
     "@edv4h/alchemy-core": "workspace:*"
   },
   "peerDependencies": {
-    "openai": "^4.100.0"
+    "openai": "^7.82.1"
   },
   "devDependencies": {
-    "openai": "^4.100.0",
-    "typescript": "^5.7.0"
+    "openai": "^7.82.1",
+    "typescript": "^7.1.2"
   }
 }

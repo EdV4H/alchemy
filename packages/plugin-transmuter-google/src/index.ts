@@ -5,21 +5,28 @@ import type {
   Transmuter,
 } from "@edv4h/alchemy-core";
 import { extractText, isTextOnly, TransmuteError } from "@edv4h/alchemy-core";
-import type { Content, Part } from "@google/generative-ai";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import type {
+  Content,
+  GenerateContentParameters,
+  GenerateContentResponse,
+  Part,
+} from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 
 export interface GoogleTransmuterConfig {
   apiKey?: string;
   defaultModel?: string;
 }
 
+const BLOCKED_FINISH_REASONS = new Set<string>(["RECITATION", "SAFETY", "LANGUAGE"]);
+
 export class GoogleTransmuter implements Transmuter {
-  private genAI: GoogleGenerativeAI;
+  private genAI: GoogleGenAI;
   private defaultModel: string;
 
   constructor(config: GoogleTransmuterConfig = {}) {
     const apiKey = config.apiKey ?? process.env.GOOGLE_API_KEY ?? "";
-    this.genAI = new GoogleGenerativeAI(apiKey);
+    this.genAI = new GoogleGenAI({ apiKey });
     this.defaultModel = config.defaultModel ?? "gemini-2.0-flash";
   }
 
@@ -27,21 +34,8 @@ export class GoogleTransmuter implements Transmuter {
     material: MaterialPart[],
     options: TransmutationOptions,
   ): Promise<TransmutationResult> {
-    const modelName = this.defaultModel;
-    const systemInstruction = this.buildSystemInstruction(options);
-    const contents = this.toGoogleContents(material);
-
-    const model = this.genAI.getGenerativeModel({
-      model: modelName,
-      systemInstruction: systemInstruction || undefined,
-      generationConfig: {
-        temperature: options.temperature,
-      },
-    });
-
-    const result = await model.generateContent({ contents });
-    const response = result.response;
-    const text = response.text();
+    const response = await this.genAI.models.generateContent(this.buildRequest(material, options));
+    const text = this.extractResponseText(response);
 
     const usageMetadata = response.usageMetadata;
     const usage = usageMetadata
@@ -59,25 +53,41 @@ export class GoogleTransmuter implements Transmuter {
     material: MaterialPart[],
     options: TransmutationOptions,
   ): AsyncGenerator<string, void, unknown> {
-    const modelName = this.defaultModel;
-    const systemInstruction = this.buildSystemInstruction(options);
-    const contents = this.toGoogleContents(material);
-
-    const model = this.genAI.getGenerativeModel({
-      model: modelName,
-      systemInstruction: systemInstruction || undefined,
-      generationConfig: {
-        temperature: options.temperature,
-      },
-    });
-
-    const result = await model.generateContentStream({ contents });
-    for await (const chunk of result.stream) {
-      const text = chunk.text();
+    const stream = await this.genAI.models.generateContentStream(
+      this.buildRequest(material, options),
+    );
+    for await (const chunk of stream) {
+      const text = this.extractResponseText(chunk);
       if (text) {
         yield text;
       }
     }
+  }
+
+  private buildRequest(
+    material: MaterialPart[],
+    options: TransmutationOptions,
+  ): GenerateContentParameters {
+    return {
+      model: this.defaultModel,
+      contents: this.toGoogleContents(material),
+      config: {
+        systemInstruction: this.buildSystemInstruction(options) || undefined,
+        temperature: options.temperature,
+      },
+    };
+  }
+
+  /** `response.text` is silently undefined when Gemini blocks a response, so surface it as an error. */
+  private extractResponseText(response: GenerateContentResponse): string {
+    const candidate = response.candidates?.[0];
+    const blockReason = candidate
+      ? BLOCKED_FINISH_REASONS.has(candidate.finishReason ?? "") && candidate.finishReason
+      : response.promptFeedback && (response.promptFeedback.blockReason ?? "unknown reason");
+    if (blockReason) {
+      throw new TransmuteError(`Gemini blocked the response: ${blockReason}`);
+    }
+    return response.text ?? "";
   }
 
   private buildSystemInstruction(options: TransmutationOptions): string {

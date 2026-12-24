@@ -12,6 +12,12 @@ export interface AnthropicTransmuterConfig {
   defaultModel?: string;
 }
 
+/**
+ * Anthropic Messages API transmuter.
+ *
+ * `TransmutationOptions.temperature` is ignored: the API version used by
+ * `@anthropic-ai/sdk` v1 rejects sampling parameters on every model.
+ */
 export class AnthropicTransmuter implements Transmuter {
   private client: Anthropic;
   private defaultModel: string;
@@ -38,7 +44,6 @@ export class AnthropicTransmuter implements Transmuter {
         max_tokens: 4096,
         system: system || undefined,
         messages: [{ role: "user", content }],
-        temperature: options.temperature,
       },
       { signal: signal ?? undefined },
     );
@@ -74,7 +79,6 @@ export class AnthropicTransmuter implements Transmuter {
         max_tokens: 4096,
         system: system || undefined,
         messages: [{ role: "user", content }],
-        temperature: options.temperature,
       },
       { signal: signal ?? undefined },
     );

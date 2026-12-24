@@ -13,13 +13,13 @@ export class TextRefiner implements Refiner<string> {
 }
 
 export class JsonRefiner<T> implements Refiner<T> {
-  constructor(private schema: z.ZodSchema<T>) {}
+  constructor(private schema: z.ZodType<T>) {}
 
-  private static describeType(t: z.ZodTypeAny): string {
+  private static describeType(t: z.core.$ZodType): string {
     if (t instanceof z.ZodString) return "string";
     if (t instanceof z.ZodNumber) return "number";
     if (t instanceof z.ZodBoolean) return "boolean";
-    if (t instanceof z.ZodEnum) return (t.options as string[]).map((o) => `"${o}"`).join(" | ");
+    if (t instanceof z.ZodEnum) return t.options.map((o) => `"${o}"`).join(" | ");
     if (t instanceof z.ZodArray) return `${JsonRefiner.describeType(t.element)}[]`;
     if (t instanceof z.ZodObject) return JsonRefiner.describeObject(t);
     return "unknown";
@@ -27,14 +27,14 @@ export class JsonRefiner<T> implements Refiner<T> {
 
   private static describeObject(schema: z.ZodObject<z.ZodRawShape>): string {
     const entries = Object.entries(schema.shape).map(
-      ([key, val]) => `"${key}": ${JsonRefiner.describeType(val as z.ZodTypeAny)}`,
+      ([key, val]) => `"${key}": ${JsonRefiner.describeType(val)}`,
     );
     return `{${entries.join(", ")}}`;
   }
 
   private describeSchema(): string | null {
     if (this.schema instanceof z.ZodObject) {
-      return JsonRefiner.describeObject(this.schema as z.ZodObject<z.ZodRawShape>);
+      return JsonRefiner.describeObject(this.schema);
     }
     return null;
   }

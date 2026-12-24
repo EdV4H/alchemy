@@ -69,7 +69,7 @@ export function changelogPlugin(): Plugin {
           if (!result.includes(placeholder)) continue;
 
           try {
-            const mdPath = resolve(__dirname, `../../../packages/${pkg}/CHANGELOG.md`);
+            const mdPath = resolve(import.meta.dirname, `../../../packages/${pkg}/CHANGELOG.md`);
             const md = readFileSync(mdPath, "utf-8");
             const content = markdownToHtml(md);
             result = result.replace(placeholder, content);

@@ -1,14 +1,14 @@
 # @edv4h/alchemy-plugin-transmuter-google
 
-Google (Gemini) transmuter plugin for the Alchemy framework — connects to Gemini models via the Google Generative AI SDK.
+Google (Gemini) transmuter plugin for the Alchemy framework — connects to Gemini models via the Google Gen AI SDK.
 
 ## Install
 
 ```bash
-pnpm add @edv4h/alchemy-plugin-transmuter-google @google/generative-ai
+pnpm add @edv4h/alchemy-plugin-transmuter-google @google/genai
 ```
 
-**Peer dependency:** `@google/generative-ai@^0.24.0`
+**Peer dependency:** `@google/genai@^3.12.0`
 
 ## Usage
 
