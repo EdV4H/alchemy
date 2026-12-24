@@ -3,17 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockCreate = vi.fn();
 
-vi.mock("openai", () => {
-  return {
-    default: vi.fn().mockImplementation(() => ({
-      chat: {
-        completions: {
-          create: mockCreate,
-        },
-      },
-    })),
-  };
-});
+vi.mock("openai", () => ({
+  default: class {
+    chat = { completions: { create: mockCreate } };
+  },
+}));
 
 import { OpenAITransmuter } from "../index.js";
 

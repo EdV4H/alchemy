@@ -32,7 +32,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "sideEffects": false,
   "publishConfig": {
@@ -48,11 +48,11 @@
     "@edv4h/alchemy-core": "workspace:*"
   },
   "peerDependencies": {
-    "@google/generative-ai": "^0.24.0"
+    "@google/genai": "^3.12.0"
   },
   "devDependencies": {
-    "@google/generative-ai": "^0.24.0",
-    "@types/node": "^25.3.0",
-    "typescript": "^5.7.0"
+    "@google/genai": "^3.12.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

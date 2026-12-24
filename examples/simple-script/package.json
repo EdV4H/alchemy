@@ -10,10 +10,10 @@
   "dependencies": {
     "@edv4h/alchemy-node": "workspace:*",
     "@edv4h/alchemy-plugin-transmuter-openai": "workspace:*",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "tsx": "^4.0.0",
-    "typescript": "^5.7.0"
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   }
 }

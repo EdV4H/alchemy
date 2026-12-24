@@ -4,16 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mockCreate = vi.fn();
 const mockStream = vi.fn();
 
-vi.mock("@anthropic-ai/sdk", () => {
-  return {
-    default: vi.fn().mockImplementation(() => ({
-      messages: {
-        create: mockCreate,
-        stream: mockStream,
-      },
-    })),
-  };
-});
+vi.mock("@anthropic-ai/sdk", () => ({
+  default: class {
+    messages = { create: mockCreate, stream: mockStream };
+  },
+}));
 
 import { AnthropicTransmuter } from "../index.js";
 
@@ -46,11 +41,12 @@ describe("AnthropicTransmuter.transmute()", () => {
       expect.objectContaining({
         system: "You are a summarizer",
         messages: [{ role: "user", content: "Summarize this" }],
-        temperature: 0.3,
         max_tokens: 4096,
       }),
       expect.anything(),
     );
+    // The API rejects sampling parameters, so temperature must not be forwarded.
+    expect(mockCreate.mock.calls[0][0]).not.toHaveProperty("temperature");
   });
 
   it("uses defaultModel when no model override exists", async () => {

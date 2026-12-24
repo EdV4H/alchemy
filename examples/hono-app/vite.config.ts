@@ -21,10 +21,10 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         input: {
-          main: resolve(__dirname, "index.html"),
-          travel: resolve(__dirname, "travel/index.html"),
-          "team-lp": resolve(__dirname, "team-lp/index.html"),
-          playground: resolve(__dirname, "playground/index.html"),
+          main: resolve(import.meta.dirname, "index.html"),
+          travel: resolve(import.meta.dirname, "travel/index.html"),
+          "team-lp": resolve(import.meta.dirname, "team-lp/index.html"),
+          playground: resolve(import.meta.dirname, "playground/index.html"),
         },
       },
     },

@@ -545,6 +545,7 @@ export function RecipeDetail({ entry }: { entry: RecipeEntry }) {
           <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
             {meta.requiredMaterials?.map((req, index) => (
               <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: static list that may contain duplicates
                 key={`${req.type}-${req.label ?? ""}-${index}`}
                 style={{
                   display: "inline-block",
