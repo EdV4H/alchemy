@@ -41,7 +41,7 @@ describe("AnthropicTransmuter.transmute()", () => {
       expect.objectContaining({
         system: "You are a summarizer",
         messages: [{ role: "user", content: "Summarize this" }],
-        max_tokens: 4096,
+        max_tokens: 16000,
       }),
       expect.anything(),
     );
