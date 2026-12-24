@@ -28,7 +28,7 @@ const alchemist = new Alchemist({
 ```ts
 interface GoogleTransmuterConfig {
   apiKey?: string;       // defaults to GOOGLE_API_KEY env var
-  defaultModel?: string; // defaults to "gemini-1.5-flash"
+  defaultModel?: string; // defaults to "gemini-3.8-flash"
 }
 ```
 

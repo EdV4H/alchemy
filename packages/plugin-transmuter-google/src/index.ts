@@ -27,7 +27,7 @@ export class GoogleTransmuter implements Transmuter {
   constructor(config: GoogleTransmuterConfig = {}) {
     const apiKey = config.apiKey ?? process.env.GOOGLE_API_KEY ?? "";
     this.genAI = new GoogleGenAI({ apiKey });
-    this.defaultModel = config.defaultModel ?? "gemini-2.0-flash";
+    this.defaultModel = config.defaultModel ?? "gemini-3.8-flash";
   }
 
   async transmute(

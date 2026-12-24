@@ -28,7 +28,7 @@ const alchemist = new Alchemist({
 ```ts
 interface AnthropicTransmuterConfig {
   apiKey?: string;       // defaults to ANTHROPIC_API_KEY env var
-  defaultModel?: string; // defaults to "claude-sonnet-4-20250514"
+  defaultModel?: string; // defaults to "claude-sonnet-5-6"
 }
 ```
 

@@ -26,7 +26,7 @@ export class AnthropicTransmuter implements Transmuter {
     this.client = new Anthropic({
       apiKey: config.apiKey,
     });
-    this.defaultModel = config.defaultModel ?? "claude-sonnet-4-20250514";
+    this.defaultModel = config.defaultModel ?? "claude-sonnet-5-6";
   }
 
   async transmute(
@@ -41,7 +41,7 @@ export class AnthropicTransmuter implements Transmuter {
     const response = await this.client.messages.create(
       {
         model,
-        max_tokens: 4096,
+        max_tokens: 16000,
         system: system || undefined,
         messages: [{ role: "user", content }],
       },
@@ -76,7 +76,7 @@ export class AnthropicTransmuter implements Transmuter {
     const stream = this.client.messages.stream(
       {
         model,
-        max_tokens: 4096,
+        max_tokens: 16000,
         system: system || undefined,
         messages: [{ role: "user", content }],
       },
